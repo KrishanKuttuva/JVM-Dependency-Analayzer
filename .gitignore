@@ -1,2 +1,4 @@
 small/
 large/
+.DS_Store
+__pycache__/
