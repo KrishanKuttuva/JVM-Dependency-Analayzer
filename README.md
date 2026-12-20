@@ -82,7 +82,7 @@ README.md
 ## Development History
 
 The original concept and initial implementation of this project
-date back to [MONTH, YEAR], when I first encountered JVM dependency
+date back to September 2024, when I first encountered JVM dependency
 conflicts while working with Java applications.
 
 I revisited and substantially expanded the project in December 2026,
