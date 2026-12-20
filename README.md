@@ -79,15 +79,23 @@ requirements.txt
 README.md
 ```
 
-## Limitations
+## Development History
 
-- Duplicate-class scanning does not prove complete binary compatibility.
-- JVM error classification operates on supplied log text.
-- Available versions are not necessarily compatible versions.
-- SAT and SMT results depend on supplied candidate versions and constraints.
-- Successful Maven upgrade checks do not guarantee behavioral compatibility.
-- AI-generated explanations should be verified against dependency evidence.
+The original concept and initial implementation of this project
+date back to [MONTH, YEAR], when I first encountered JVM dependency
+conflicts while working with Java applications.
 
-## License
+I revisited and substantially expanded the project in December 2026,
+rebuilding its architecture and introducing additional capabilities,
+including:
 
-No license has been specified yet.
+- Maven dependency analysis and transitive dependency resolution.
+- Duplicate-class detection across JAR files.
+- Live JVM process inspection.
+- AI-assisted conflict analysis using a locally hosted LLM.
+- SAT- and SMT-based dependency-version constraint solving.
+- Isolated dependency upgrade testing.
+
+The current GitHub version represents the expanded implementation.
+The recent commit activity reflects this update and publication,
+rather than the beginning of the original project.
