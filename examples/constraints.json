@@ -1,0 +1,22 @@
+
+{
+  "artifacts": {
+    "library-A": ["1.0", "2.0", "3.0"],
+    "library-B": ["1.0", "2.0"],
+    "library-C": ["1.0", "2.0"]
+  },
+  "incompatible": [
+    {
+      "artifact1": "library-A",
+      "version1": "1.0",
+      "artifact2": "library-B",
+      "version2": "2.0"
+    },
+    {
+      "artifact1": "library-A",
+      "version1": "3.0",
+      "artifact2": "library-C",
+      "version2": "1.0"
+    }
+  ]
+}

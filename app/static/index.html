@@ -1,0 +1,2200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JVM Intelligence | Dependency Platform</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg: #090d16;
+    --panel: #101725;
+    --panel2: #141e2e;
+    --border: #202c40;
+    --text: #e8eef8;
+    --muted: #8998ae;
+    --blue: #628bff;
+    --cyan: #4cc9e8;
+    --green: #36d399;
+    --red: #fb7185;
+    --yellow: #fbbf24;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    min-width: 245px;
+    background: #0c121e;
+    border-right: 1px solid var(--border);
+    padding: 25px 16px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 10;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 10px 32px;
+}
+
+.brand-icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #638bff, #35c6e6);
+    color: white;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.brand-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.brand-sub {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 2px;
+}
+
+.nav-label {
+    padding: 12px 11px 9px;
+    color: #62728b;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    margin: 2px 0;
+    border-radius: 8px;
+    color: #91a0b6;
+    cursor: pointer;
+    transition: .2s;
+    font-size: 13px;
+}
+
+.nav-item:hover, .nav-item.active {
+    background: #19263a;
+    color: white;
+}
+
+.nav-item.active {
+    box-shadow: inset 2px 0 var(--blue);
+}
+
+.nav-icon {
+    width: 18px;
+    text-align: center;
+    font-size: 15px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding: 18px 10px 0;
+}
+
+.connection {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.dot {
+    height: 8px;
+    width: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 9px #36d39966;
+}
+
+.main {
+    margin-left: 245px;
+    width: calc(100% - 245px);
+    padding: 0 36px 60px;
+    max-width: 1800px;
+}
+
+.topbar {
+    height: 76px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+.breadcrumb {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.breadcrumb strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.project-tag {
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: #b5c3d8;
+    font-size: 11px;
+}
+
+.primary-btn, .secondary-btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-weight: 600;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.primary-btn {
+    background: var(--blue);
+    color: white;
+}
+
+.primary-btn:hover {
+    background: #7b9cff;
+    transform: translateY(-1px);
+}
+
+.secondary-btn {
+    background: #1b2a40;
+    border: 1px solid #2c3d59;
+    color: #c6d5ec;
+}
+
+.secondary-btn:hover {
+    background: #263a57;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.eyebrow {
+    color: var(--blue);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 9px;
+}
+
+h1, h2, h3, p {
+    margin-top: 0;
+}
+
+h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 29px;
+    letter-spacing: -.8px;
+    margin-bottom: 7px;
+}
+
+h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+h3 {
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.metric {
+    background: linear-gradient(145deg, #131e30, #101725);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 19px;
+    min-height: 115px;
+}
+
+.metric-top {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 14px;
+}
+
+.metric-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 29px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.metric-foot {
+    color: #72849d;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 21px;
+    margin-bottom: 18px;
+    min-width: 0;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 19px;
+}
+
+.panel-description {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.two-col {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 17px;
+}
+
+.three-col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 20px;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.status.green {
+    background: #12372d;
+    color: var(--green);
+}
+
+.status.red {
+    background: #3d1e2a;
+    color: var(--red);
+}
+
+.status.yellow {
+    background: #3c3018;
+    color: var(--yellow);
+}
+
+.status.blue {
+    background: #1b2d50;
+    color: #91b1ff;
+}
+
+.status.gray {
+    background: #222d3c;
+    color: #9babc0;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.empty-state {
+    color: var(--muted);
+    text-align: center;
+    padding: 28px 12px;
+    font-size: 12px;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+th {
+    color: #72849d;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #1c293b;
+    font-size: 12px;
+    color: #c7d2e2;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+td strong {
+    color: #edf3fc;
+    font-weight: 600;
+}
+
+.version-row {
+    padding: 16px;
+    background: #121c2b;
+    border: 1px solid #233249;
+    border-radius: 9px;
+    margin-bottom: 11px;
+}
+
+.version-heading {
+    font-size: 13px;
+    font-weight: 700;
+    color: #e4edfa;
+    overflow-wrap: anywhere;
+}
+
+.version-meta {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 8px 0;
+}
+
+.version-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.version-chip {
+    background: #1b293d;
+    color: #aebed5;
+    border: 1px solid #2a3b53;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 10px;
+}
+
+.version-chip.current {
+    border-color: #658eff;
+    color: #a8c0ff;
+}
+
+.version-chip.latest {
+    border-color: #36d399;
+    color: var(--green);
+}
+
+.upgrade-test-button {
+    background: #315fce;
+    border: 1px solid #4779e8;
+    color: white;
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+.upgrade-test-button:hover {
+    background: #4678e7;
+}
+
+.upgrade-result {
+    background: #0c1521;
+    border: 1px solid #29384d;
+    border-radius: 8px;
+    padding: 13px;
+    margin-top: 13px;
+    font-size: 11px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.upgrade-result.passed {
+    border-left: 3px solid var(--green);
+}
+
+.upgrade-result.failed {
+    border-left: 3px solid var(--red);
+}
+
+.ai-panel {
+    background:
+        radial-gradient(ellipse at top right, #253c6955, transparent 55%),
+        #101a2a;
+    border: 1px solid #2d4162;
+}
+
+.ai-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ai-icon {
+    display: grid;
+    place-items: center;
+    height: 33px;
+    width: 33px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #648bff, #9a79e8);
+    color: white;
+    font-size: 16px;
+}
+
+.ai-content {
+    color: #c1cee0;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ai-box {
+    background: #152235;
+    border: 1px solid #293b55;
+    border-radius: 8px;
+    padding: 13px;
+    margin: 8px 0;
+    font-size: 11px;
+    color: #c9d7e9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.graph {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 440px;
+    overflow-y: auto;
+}
+
+.graph-node {
+    background: #172438;
+    border: 1px solid #293c58;
+    border-radius: 7px;
+    padding: 11px 13px;
+    font-size: 11px;
+    color: #d5e2f4;
+    overflow-wrap: anywhere;
+}
+
+.graph-node.root {
+    border-color: #658eff;
+    background: #1a2b49;
+}
+
+.graph-node.child {
+    margin-left: 22px;
+}
+
+.graph-node small {
+    display: block;
+    color: #8094b2;
+    margin-top: 4px;
+}
+
+.process-card {
+    padding: 13px;
+    border-radius: 8px;
+    background: #152235;
+    border: 1px solid #273950;
+    margin-bottom: 9px;
+    font-size: 11px;
+}
+
+.search-input {
+    background: #111c2b;
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 12px;
+    outline: none;
+    width: 220px;
+    font-size: 11px;
+}
+
+.search-input:focus {
+    border-color: var(--blue);
+}
+
+.loading {
+    padding: 22px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #34445e;
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    padding: 13px 17px;
+    background: #17263b;
+    border: 1px solid #344a6b;
+    border-radius: 9px;
+    color: #e6efff;
+    font-size: 12px;
+    box-shadow: 0 10px 35px #0008;
+    display: none;
+    z-index: 50;
+}
+
+.footer {
+    padding: 20px 0;
+    color: #62728a;
+    font-size: 10px;
+    text-align: center;
+}
+
+@media(max-width: 1050px) {
+    .sidebar {
+        width: 205px;
+        min-width: 205px;
+    }
+
+    .main {
+        margin-left: 205px;
+        width: calc(100% - 205px);
+        padding: 0 22px 40px;
+    }
+
+    .metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .two-col {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        width: 62px;
+        min-width: 62px;
+        padding: 20px 7px;
+    }
+
+    .brand {
+        padding: 0 5px 25px;
+    }
+
+    .brand-name, .brand-sub, .nav-label,
+    .nav-item span:not(.nav-icon), .sidebar-bottom {
+        display: none;
+    }
+
+    .nav-item {
+        justify-content: center;
+        padding: 13px 4px;
+    }
+
+    .main {
+        margin-left: 62px;
+        width: calc(100% - 62px);
+        padding: 0 13px 30px;
+    }
+
+    .topbar {
+        height: 62px;
+    }
+
+    .project-tag {
+        display: none;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    .metrics {
+        gap: 9px;
+    }
+
+    .metric {
+        padding: 13px;
+    }
+
+    .metric-value {
+        font-size: 24px;
+    }
+
+    .three-col {
+        grid-template-columns: 1fr;
+    }
+
+    .search-input {
+        width: 145px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">J</div>
+        <div>
+            <div class="brand-name">JVM Intelligence</div>
+            <div class="brand-sub">DEPENDENCY PLATFORM</div>
+        </div>
+    </div>
+
+    <div class="nav-label">Workspace</div>
+
+    <div class="nav-item active" data-page="overview">
+        <span class="nav-icon">◈</span><span>Overview</span>
+    </div>
+
+    <div class="nav-item" data-page="dependencies">
+        <span class="nav-icon">⌘</span><span>Dependencies</span>
+    </div>
+
+    <div class="nav-item" data-page="versions">
+        <span class="nav-icon">↗</span><span>Version Explorer</span>
+    </div>
+
+    <div class="nav-item" data-page="upgrades">
+        <span class="nav-icon">✧</span><span>Upgrade Advisor</span>
+    </div>
+
+    <div class="nav-label">Intelligence</div>
+
+    <div class="nav-item" data-page="conflicts">
+        <span class="nav-icon">⚡</span><span>Conflict Analysis</span>
+    </div>
+
+    <div class="nav-item" data-page="jvm">
+        <span class="nav-icon">◉</span><span>JVM Monitor</span>
+    </div>
+
+    <div class="sidebar-bottom">
+        <div class="connection">
+            <span class="dot"></span>
+            <span id="connectionText">Checking connection...</span>
+        </div>
+    </div>
+
+</aside>
+
+
+<main class="main">
+
+<header class="topbar">
+    <div class="breadcrumb">
+        WORKSPACE / <strong id="breadcrumbPage">Overview</strong>
+    </div>
+
+    <div class="top-actions">
+        <span class="project-tag" id="projectTag">JVMDependencyAnalyzer</span>
+        <button class="primary-btn" id="analyzeButton" onclick="runAnalysis()">
+            ↻ Run Analysis
+        </button>
+    </div>
+</header>
+
+
+<!-- OVERVIEW -->
+
+<section class="page active" id="page-overview">
+
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow">PROJECT INTELLIGENCE</div>
+            <h1>Project Overview</h1>
+            <div class="subtitle">
+                Dependency health, runtime diagnostics and upgrade intelligence.
+            </div>
+        </div>
+
+        <span class="status gray" id="analysisStatus">
+            <span class="status-dot"></span> Awaiting analysis
+        </span>
+    </div>
+
+    <div class="metrics">
+
+        <div class="metric">
+            <div class="metric-top">Direct Dependencies <span>⌘</span></div>
+            <div class="metric-value" id="directCount">—</div>
+            <div class="metric-foot">Declared in project POM</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-top">Resolved Packages <span>◇</span></div>
+            <div class="metric-value" id="resolvedCount">—</div>
+            <div class="metric-foot">Packages in dependency graph</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-top">Duplicate Classes <span>⚡</span></div>
+            <div class="metric-value" id="conflictCount">—</div>
+            <div class="metric-foot">Detected by current class scan</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-top">Running JVMs <span>◉</span></div>
+            <div class="metric-value" id="processCount">—</div>
+            <div class="metric-foot">Java processes discovered</div>
+        </div>
+
+    </div>
+
+
+    <div class="two-col">
+
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Dependency Graph</h2>
+                    <div class="panel-description">
+                        Resolved Maven dependency relationships
+                    </div>
+                </div>
+                <span class="status blue">GRAPH</span>
+            </div>
+
+            <div class="graph" id="overviewGraph">
+                <div class="empty-state">Run analysis to build the dependency graph.</div>
+            </div>
+        </div>
+
+        <div class="panel ai-panel">
+            <div class="panel-header">
+                <div class="ai-title">
+                    <div class="ai-icon">✧</div>
+                    <div>
+                        <h2>AI Intelligence</h2>
+                        <div class="panel-description">Local AI analysis powered by Ollama</div>
+                    </div>
+                </div>
+                <span class="status blue">AI</span>
+            </div>
+
+            <div class="ai-content" id="aiAnalysis">
+                Run an analysis to receive evidence-based dependency insights.
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Dependency Inventory</h2>
+                <div class="panel-description">Packages discovered in the Maven dependency tree</div>
+            </div>
+            <button class="secondary-btn" onclick="showPage('dependencies')">
+                View all →
+            </button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Artifact</th>
+                        <th>Group</th>
+                        <th>Version</th>
+                        <th>Scope</th>
+                    </tr>
+                </thead>
+                <tbody id="overviewDependencies">
+                    <tr><td colspan="4" class="empty-state">No dependency data yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- DEPENDENCIES -->
+
+<section class="page" id="page-dependencies">
+
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow">DEPENDENCY INTELLIGENCE</div>
+            <h1>Dependencies</h1>
+            <div class="subtitle">Explore direct and transitive Maven dependencies.</div>
+        </div>
+        <input class="search-input" id="dependencySearch"
+               placeholder="Search dependencies..." oninput="filterDependencies()">
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Dependency Inventory</h2>
+                <div class="panel-description">Packages and their resolved versions</div>
+            </div>
+            <span class="status blue" id="dependencyTotal">0 packages</span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Artifact</th>
+                        <th>Group</th>
+                        <th>Version</th>
+                        <th>Scope</th>
+                        <th>Type</th>
+                    </tr>
+                </thead>
+                <tbody id="dependencyTable">
+                    <tr><td colspan="5" class="empty-state">Run analysis first.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Dependency Graph</h2>
+                <div class="panel-description">Parent-child relationships in the resolved dependency tree</div>
+            </div>
+        </div>
+
+        <div class="graph" id="fullGraph">
+            <div class="empty-state">No graph available.</div>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- VERSIONS -->
+
+<section class="page" id="page-versions">
+
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow">MAVEN CENTRAL</div>
+            <h1>Version Explorer</h1>
+            <div class="subtitle">Discover published versions and compare them with your project.</div>
+        </div>
+
+        <button class="primary-btn" id="versionButton" onclick="loadVersions()">
+            Explore Versions
+        </button>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Published Versions</h2>
+                <div class="panel-description">
+                    Current versions, latest publication and candidate releases
+                </div>
+            </div>
+            <span class="status blue" id="versionCount">Not loaded</span>
+        </div>
+
+        <div id="versionResults">
+            <div class="empty-state">
+                Select Explore Versions to retrieve package information from Maven Central.
+            </div>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- UPGRADE ADVISOR -->
+
+<section class="page" id="page-upgrades">
+
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow">AUTOMATED VALIDATION</div>
+            <h1>Upgrade Advisor</h1>
+            <div class="subtitle">
+                Test candidate versions in isolated temporary Maven projects.
+            </div>
+        </div>
+    </div>
+
+    <div class="panel ai-panel">
+        <div class="ai-title">
+            <div class="ai-icon">✧</div>
+            <div>
+                <h2>How upgrade validation works</h2>
+                <div class="panel-description">Your original project is not modified.</div>
+            </div>
+        </div>
+
+        <div class="three-col" style="margin-top:20px">
+            <div class="process-card">
+                <strong>01 · Isolate</strong>
+                <p class="panel-description">Create a temporary copy of your Maven project.</p>
+            </div>
+            <div class="process-card">
+                <strong>02 · Validate</strong>
+                <p class="panel-description">Run compilation and dependency convergence checks.</p>
+            </div>
+            <div class="process-card">
+                <strong>03 · Report</strong>
+                <p class="panel-description">Display the test results and Maven diagnostics.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Upgrade Test History</h2>
+                <div class="panel-description">
+                    Results from tests performed during this dashboard session
+                </div>
+            </div>
+        </div>
+
+        <div id="upgradeHistory">
+            <div class="empty-state">
+                No upgrade tests have been run from this dashboard yet.
+                Visit Version Explorer to test a candidate.
+            </div>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- CONFLICTS -->
+
+<section class="page" id="page-conflicts">
+
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow">DIAGNOSTICS</div>
+            <h1>Conflict Analysis</h1>
+            <div class="subtitle">Duplicate classes and JVM runtime error diagnostics.</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Duplicate Class Detection</h2>
+                <div class="panel-description">
+                    Classes discovered in multiple dependency JARs
+                </div>
+            </div>
+            <span class="status gray" id="conflictStatus">Awaiting scan</span>
+        </div>
+
+        <div id="conflictResults">
+            <div class="empty-state">Run analysis to inspect duplicate classes.</div>
+        </div>
+    </div>
+
+    <div class="panel ai-panel">
+        <div class="panel-header">
+            <div class="ai-title">
+                <div class="ai-icon">✧</div>
+                <div>
+                    <h2>AI Conflict Interpretation</h2>
+                    <div class="panel-description">
+                        Explanation based on the analyzer's collected evidence
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ai-content" id="conflictAI">
+            No analysis available.
+        </div>
+    </div>
+
+</section>
+
+
+
+<!-- JVM MONITOR -->
+
+<section class="page" id="page-jvm">
+
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow">RUNTIME INTELLIGENCE</div>
+            <h1>JVM Monitor</h1>
+            <div class="subtitle">Connect to a live Java application and inspect its runtime dependencies.</div>
+        </div>
+        <span class="status gray" id="jvmConnectionStatus">Not connected</span>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Connect to a Java Application</h2>
+                <div class="panel-description">Discover running JVM processes on this machine.</div>
+            </div>
+            <button class="secondary-btn" onclick="loadJVMProcesses()">↻ Refresh</button>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <select id="jvmProcessSelect" class="search-input" style="width:min(480px,100%)">
+                <option value="">Loading Java processes...</option>
+            </select>
+            <button class="primary-btn" id="jvmConnectButton" onclick="connectJVM()">Connect</button>
+        </div>
+
+        <div class="panel-description" id="jvmProcessMessage" style="margin-top:12px">
+            Select a Java process to inspect.
+        </div>
+    </div>
+
+    <div class="metrics">
+        <div class="metric">
+            <div class="metric-top">PROCESS ID <span>◉</span></div>
+            <div class="metric-value" id="jvmPid">—</div>
+            <div class="metric-foot">Connected process</div>
+        </div>
+        <div class="metric">
+            <div class="metric-top">JAVA VERSION <span>◇</span></div>
+            <div class="metric-value" id="jvmJavaVersion">—</div>
+            <div class="metric-foot">Runtime version</div>
+        </div>
+        <div class="metric">
+            <div class="metric-top">RUNTIME JARS <span>⌘</span></div>
+            <div class="metric-value" id="jvmJarCount">—</div>
+            <div class="metric-foot">Classpath JAR files</div>
+        </div>
+        <div class="metric">
+            <div class="metric-top">DUPLICATE CLASSES <span>⚡</span></div>
+            <div class="metric-value" id="jvmDuplicateCount">—</div>
+            <div class="metric-foot">Detected in scanned JARs</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Runtime Dependency Scanner</h2>
+                <div class="panel-description">Inspect JAR files on the selected process's actual runtime classpath.</div>
+            </div>
+            <button class="primary-btn" id="jvmScanButton" onclick="scanJVMDependencies()" disabled>
+                Scan Dependencies
+            </button>
+        </div>
+
+        <div class="three-col">
+            <div class="process-card">
+                <div class="panel-description">Classpath entries</div>
+                <strong id="jvmClasspathCount">—</strong>
+            </div>
+            <div class="process-card">
+                <div class="panel-description">Successfully scanned</div>
+                <strong id="jvmScannedCount">—</strong>
+            </div>
+            <div class="process-card">
+                <div class="panel-description">Scan errors</div>
+                <strong id="jvmScanErrorCount">—</strong>
+            </div>
+        </div>
+
+        <div id="jvmScanMessage" class="panel-description" style="margin-top:12px">
+            Connect to a process before scanning its dependencies.
+        </div>
+
+        <div id="jvmDuplicateResults" style="margin-top:20px"></div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Runtime JAR Inventory</h2>
+                <div class="panel-description">JAR files discovered and scanned in the selected JVM.</div>
+            </div>
+            <span class="status blue" id="jvmInventoryCount">Not scanned</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>JAR</th>
+                        <th>Classes</th>
+                        <th>Status</th>
+                        <th>Location</th>
+                    </tr>
+                </thead>
+                <tbody id="jvmJarTable">
+                    <tr><td colspan="4" class="empty-state">Run a dependency scan to populate this inventory.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Runtime Environment</h2>
+                <div class="panel-description">Working directory, launch command and runtime classpath.</div>
+            </div>
+        </div>
+        <h3>Working Directory</h3>
+        <div class="ai-box" id="jvmWorkingDirectory">Not connected.</div>
+        <h3 style="margin-top:18px">Command Line</h3>
+        <pre class="ai-box" id="jvmCommandLine"></pre>
+        <h3 style="margin-top:18px">Runtime Classpath</h3>
+        <pre class="ai-box" id="jvmClasspathDetails"></pre>
+    </div>
+
+    <div class="two-col">
+        <div class="panel">
+            <h2>Classloader Diagnostics</h2>
+            <div class="panel-description">Available JVM classloader information.</div>
+            <pre class="ai-box" id="jvmClassloaderDetails"></pre>
+        </div>
+        <div class="panel">
+            <h2>JVM Runtime Flags</h2>
+            <div class="panel-description">Runtime configuration flags.</div>
+            <pre class="ai-box" id="jvmFlagsDetails"></pre>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>System Properties</h2>
+        <div class="panel-description">Properties reported by the connected JVM.</div>
+        <pre class="ai-box" id="jvmSystemProperties"></pre>
+    </div>
+
+    <div class="panel">
+        <h2>Classpath Directories and Scan Limitations</h2>
+        <div id="jvmDirectories" class="ai-content">No scan performed.</div>
+        <ul id="jvmLimitations" class="panel-description" style="line-height:1.9"></ul>
+    </div>
+
+</section>
+
+
+
+<div class="footer">
+    JVM INTELLIGENCE · LOCAL DEPENDENCY ANALYSIS PLATFORM
+</div>
+
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+"use strict";
+
+let latestAnalysis = null;
+let allDependencies = [];
+let upgradeHistory = [];
+let versionsLoaded = false;
+
+const $ = id => document.getElementById(id);
+
+function setText(id, value) {
+    const element = $(id);
+    if (element) element.textContent = value ?? "";
+}
+
+function clearElement(element) {
+    if (element) element.replaceChildren();
+}
+
+function showToast(message) {
+    const toast = $("toast");
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.style.display = "block";
+
+    setTimeout(() => {
+        toast.style.display = "none";
+    }, 3000);
+}
+
+function showPage(name) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.toggle("active", page.id === "page-" + name);
+    });
+
+    document.querySelectorAll(".nav-item").forEach(item => {
+        item.classList.toggle("active", item.dataset.page === name);
+    });
+
+    const labels = {
+        overview: "Overview",
+        dependencies: "Dependencies",
+        versions: "Version Explorer",
+        upgrades: "Upgrade Advisor",
+        conflicts: "Conflict Analysis",
+        jvm: "JVM Monitor"
+    };
+
+    setText("breadcrumbPage", labels[name] || name);
+
+    if (name === "versions" && !versionsLoaded) {
+        loadVersions();
+    }
+
+    if (name === "jvm") {
+        loadJVMProcesses();
+    }
+}
+
+document.querySelectorAll(".nav-item").forEach(item => {
+    item.addEventListener("click", () => showPage(item.dataset.page));
+});
+
+
+function getGraphData(data) {
+    const dependencyData = data?.dependency_data || {};
+    const graph = dependencyData.dependency_graph || {};
+
+    return {
+        nodes: Array.isArray(graph.nodes) ? graph.nodes : [],
+        edges: Array.isArray(graph.edges) ? graph.edges : []
+    };
+}
+
+function getDependencies(data) {
+    const dependencyData = data?.dependency_data || {};
+    const direct = dependencyData.direct_dependencies;
+
+    return Array.isArray(direct) ? direct : [];
+}
+
+function getConflictItems(conflicts) {
+    if (Array.isArray(conflicts)) return conflicts;
+
+    if (conflicts && typeof conflicts === "object") {
+        for (const key of [
+            "conflicts",
+            "duplicate_classes",
+            "duplicates",
+            "items",
+            "results"
+        ]) {
+            if (Array.isArray(conflicts[key])) return conflicts[key];
+        }
+
+        if (Object.keys(conflicts).length === 0) return [];
+
+        return Object.entries(conflicts).map(([key, value]) => ({
+            name: key,
+            details: value
+        }));
+    }
+
+    if (conflicts == null || conflicts === "") return [];
+
+    return [conflicts];
+}
+
+function displayValue(value) {
+    if (value === null || value === undefined) return "—";
+    if (typeof value === "string") return value;
+    return JSON.stringify(value);
+}
+
+function renderGraph(containerId, data) {
+    const container = $(containerId);
+    if (!container) return;
+
+    clearElement(container);
+
+    const {nodes, edges} = getGraphData(data);
+
+    if (!nodes.length) {
+        container.textContent = "No dependency graph data available.";
+        container.className = "graph empty-state";
+        return;
+    }
+
+    container.className = "graph";
+
+    const parents = new Map();
+
+    edges.forEach(edge => {
+        const source = Array.isArray(edge) ? edge[0] : edge.source;
+        const target = Array.isArray(edge) ? edge[1] : edge.target;
+
+        if (!parents.has(target)) parents.set(target, source);
+    });
+
+    nodes.forEach(node => {
+        const item = document.createElement("div");
+        const isRoot = Boolean(node.project_root);
+
+        item.className = "graph-node" + (isRoot ? " root" : "");
+
+        if (!isRoot) item.classList.add("child");
+
+        const name = document.createElement("strong");
+        name.textContent = [
+            node.group,
+            node.artifact,
+            node.version
+        ].filter(Boolean).join(":") || node.id || "Dependency";
+
+        const metadata = document.createElement("small");
+
+        const parent = parents.get(node.id);
+        metadata.textContent = [
+            node.scope || "",
+            parent ? "Parent: " + parent : "",
+            isRoot ? "Project root" : ""
+        ].filter(Boolean).join(" · ");
+
+        item.append(name, metadata);
+        container.appendChild(item);
+    });
+}
+
+function renderDependencyTable() {
+    const table = $("dependencyTable");
+    const overview = $("overviewDependencies");
+
+    if (!table || !overview) return;
+
+    clearElement(table);
+    clearElement(overview);
+
+    if (!allDependencies.length) {
+        table.innerHTML = '<tr><td colspan="5" class="empty-state">No dependencies found.</td></tr>';
+        overview.innerHTML = '<tr><td colspan="4" class="empty-state">No dependencies found.</td></tr>';
+        return;
+    }
+
+    allDependencies.forEach(dependency => {
+        const artifact = dependency.artifact || dependency.artifactId || "Unknown";
+        const group = dependency.group || dependency.groupId || "—";
+        const version = dependency.version || "—";
+        const scope = dependency.scope || "compile";
+
+        const row = document.createElement("tr");
+
+        [
+            artifact,
+            group,
+            version,
+            scope,
+            dependency.project_root ? "Project" : "Dependency"
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        table.appendChild(row);
+
+        if (overview.children.length < 7) {
+            const smallRow = document.createElement("tr");
+
+            [artifact, group, version, scope].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                smallRow.appendChild(cell);
+            });
+
+            overview.appendChild(smallRow);
+        }
+    });
+
+    setText("dependencyTotal", allDependencies.length + " packages");
+}
+
+function filterDependencies() {
+    const query = ($("dependencySearch")?.value || "").toLowerCase();
+
+    const rows = $("dependencyTable")?.querySelectorAll("tr") || [];
+
+    rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(query)
+            ? ""
+            : "none";
+    });
+}
+
+function renderConflicts(conflicts) {
+    const container = $("conflictResults");
+    if (!container) return;
+
+    clearElement(container);
+
+    const items = getConflictItems(conflicts);
+
+    setText(
+        "conflictStatus",
+        items.length ? items.length + " findings" : "No duplicates detected"
+    );
+
+    if (!items.length) {
+        const message = document.createElement("div");
+        message.className = "empty-state";
+        message.textContent =
+            "No duplicate-class conflicts were reported by the current scan. This does not establish complete runtime compatibility.";
+        container.appendChild(message);
+        return;
+    }
+
+    items.forEach(conflict => {
+        const item = document.createElement("div");
+        item.className = "ai-box";
+        item.textContent = displayValue(conflict);
+        container.appendChild(item);
+    });
+}
+
+function renderAI(value, containerId) {
+    const container = $(containerId);
+    if (!container) return;
+
+    if (typeof value === "string") {
+        container.textContent = value;
+    } else if (value === null || value === undefined) {
+        container.textContent = "No AI analysis was returned.";
+    } else {
+        container.textContent = JSON.stringify(value, null, 2);
+    }
+}
+
+function renderProcesses(processes) {
+    const container = $("processResults");
+    if (!container) return;
+
+    clearElement(container);
+
+    const items = Array.isArray(processes) ? processes : [];
+
+    setText("jvmCount", items.length + " processes");
+
+    if (!items.length) {
+        container.textContent = "No Java processes were discovered. This is normal if no Java application is running.";
+        container.className = "empty-state";
+        return;
+    }
+
+    container.className = "";
+
+    items.forEach(process => {
+        const card = document.createElement("div");
+        card.className = "process-card";
+        card.textContent = displayValue(process);
+        container.appendChild(card);
+    });
+}
+
+async function checkHealth() {
+    try {
+        const response = await fetch("/api/health");
+        if (!response.ok) throw new Error("Offline");
+
+        const data = await response.json();
+
+        setText("connectionText", "API connected");
+        setText("projectTag", data.project || "JVM Project");
+    } catch (error) {
+        setText("connectionText", "API unavailable");
+    }
+}
+
+async function runAnalysis() {
+    const button = $("analyzeButton");
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Analyzing...";
+    }
+
+    setText("analysisStatus", "Analysis running");
+
+    try {
+        const response = await fetch("/api/analyze", {
+            method: "POST"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Analysis failed.");
+        }
+
+        latestAnalysis = data;
+
+        const graph = getGraphData(data);
+        const direct = getDependencies(data);
+        const duplicateItems = getConflictItems(data.duplicate_classes);
+        const processes = Array.isArray(data.java_processes)
+            ? data.java_processes
+            : [];
+
+        allDependencies = graph.nodes.filter(node => !node.project_root);
+
+        if (!allDependencies.length) {
+            allDependencies = direct;
+        }
+
+        setText("directCount", direct.length);
+        setText("resolvedCount", graph.nodes.length || allDependencies.length);
+        setText("conflictCount", duplicateItems.length);
+        setText("processCount", processes.length);
+
+        const status = $("analysisStatus");
+        if (status) {
+            status.className = "status green";
+            status.textContent = "Analysis complete";
+        }
+
+        renderGraph("overviewGraph", data);
+        renderGraph("fullGraph", data);
+        renderDependencyTable();
+        renderConflicts(data.duplicate_classes);
+        renderAI(data.ai_analysis, "aiAnalysis");
+        renderAI(data.ai_analysis, "conflictAI");
+        renderProcesses(processes);
+
+        showToast("Project analysis completed.");
+
+    } catch (error) {
+        setText("analysisStatus", "Analysis failed");
+        showToast(error.message);
+        console.error("Analysis error:", error);
+    } finally {
+        if (button) {
+            button.disabled = false;
+            button.textContent = "↻ Run Analysis";
+        }
+    }
+}
+
+
+async function loadVersions() {
+    const results = $("versionResults");
+    const button = $("versionButton");
+
+    if (!results || !button) return;
+
+    button.disabled = true;
+    button.textContent = "Loading...";
+
+    results.innerHTML = '<div class="loading"><span class="spinner"></span>Retrieving versions from Maven Central...</div>';
+
+    try {
+        const response = await fetch("/api/versions");
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Version lookup failed.");
+        }
+
+        clearElement(results);
+
+        const dependencies = Array.isArray(data.dependencies)
+            ? data.dependencies
+            : [];
+
+        setText("versionCount", dependencies.length + " dependencies");
+
+        if (!dependencies.length) {
+            results.textContent = "No dependencies were returned.";
+            return;
+        }
+
+        dependencies.forEach(dependency => {
+            const card = document.createElement("div");
+            card.className = "version-row";
+
+            const heading = document.createElement("div");
+            heading.className = "version-heading";
+            heading.textContent =
+                dependency.group + ":" + dependency.artifact;
+
+            const metadata = document.createElement("div");
+            metadata.className = "version-meta";
+            metadata.textContent =
+                "Current: " + dependency.current_version +
+                " · Latest published: " +
+                (dependency.latest_version || "Unavailable") +
+                " · Versions found: " +
+                (dependency.total_found ?? 0);
+
+            card.append(heading, metadata);
+
+            if (dependency.error) {
+                const error = document.createElement("div");
+                error.className = "upgrade-result failed";
+                error.textContent = "Lookup error: " + dependency.error;
+                card.appendChild(error);
+            } else {
+                const latest = dependency.latest_version;
+
+                if (latest && latest !== dependency.current_version) {
+                    const testButton = document.createElement("button");
+                    testButton.className = "upgrade-test-button";
+                    testButton.textContent = "Test Upgrade → " + latest;
+
+                    testButton.addEventListener("click", () => {
+                        runUpgradeTest(
+                            dependency.group,
+                            dependency.artifact,
+                            latest,
+                            card
+                        );
+                    });
+
+                    card.appendChild(testButton);
+                }
+
+                const chips = document.createElement("div");
+                chips.className = "version-chip-list";
+
+                (dependency.versions || []).forEach(version => {
+                    const chip = document.createElement("span");
+                    chip.className = "version-chip";
+
+                    if (version.version === dependency.current_version) {
+                        chip.classList.add("current");
+                    }
+
+                    if (version.version === latest) {
+                        chip.classList.add("latest");
+                    }
+
+                    chip.textContent = version.version;
+                    chips.appendChild(chip);
+                });
+
+                card.appendChild(chips);
+            }
+
+            results.appendChild(card);
+        });
+
+        versionsLoaded = true;
+
+    } catch (error) {
+        results.textContent = "Version lookup error: " + error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Explore Versions";
+    }
+}
+
+
+async function runUpgradeTest(group, artifact, version, container) {
+    const button = container.querySelector(".upgrade-test-button");
+
+    let resultBox = container.querySelector(".upgrade-result");
+
+    if (!resultBox) {
+        resultBox = document.createElement("div");
+        resultBox.className = "upgrade-result";
+        container.appendChild(resultBox);
+    }
+
+    button.disabled = true;
+    button.textContent = "Running Maven checks...";
+
+    resultBox.className = "upgrade-result";
+    resultBox.textContent =
+        "Step 1: Preparing temporary project...\n" +
+        "Step 2: Running Maven compilation...\n" +
+        "Step 3: Checking dependency convergence...";
+
+    try {
+        showPage("upgrades");
+
+        const response = await fetch("/api/upgrade-test", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                group_id: group,
+                artifact_id: artifact,
+                candidate_version: version
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Upgrade test failed.");
+        }
+
+        const passed = result.status === "PASSED";
+
+        const historyEntry = {
+            group,
+            artifact,
+            version,
+            status: result.status,
+            original: result.original_version,
+            message: result.message,
+            checks: result.checks || {}
+        };
+
+        upgradeHistory.unshift(historyEntry);
+        renderUpgradeHistory();
+
+        resultBox.className =
+            "upgrade-result " + (passed ? "passed" : "failed");
+
+        const heading = document.createElement("strong");
+        heading.textContent =
+            "Upgrade " + result.status;
+
+        const message = document.createElement("p");
+        message.textContent = result.message || "No additional details.";
+
+        const comparison = document.createElement("p");
+        comparison.textContent =
+            "Original: " + (result.original_version || "Unknown") +
+            " → Candidate: " + version;
+
+        resultBox.replaceChildren(heading, comparison, message);
+
+        Object.entries(result.checks || {}).forEach(([name, check]) => {
+            const line = document.createElement("p");
+
+            line.textContent =
+                name.replaceAll("_", " ") + ": " +
+                (check.passed ? "PASSED" : "FAILED") +
+                " · " + (check.duration_seconds ?? "—") + " seconds";
+
+            resultBox.appendChild(line);
+
+            if (!check.passed && check.output) {
+                const details = document.createElement("details");
+                const summary = document.createElement("summary");
+                const pre = document.createElement("pre");
+
+                summary.textContent = "View Maven diagnostic output";
+                pre.textContent = check.output;
+                pre.style.whiteSpace = "pre-wrap";
+                pre.style.overflowWrap = "anywhere";
+                pre.style.fontSize = "10px";
+
+                details.append(summary, pre);
+                resultBox.appendChild(details);
+            }
+        });
+
+        showToast("Upgrade test " + result.status.toLowerCase() + ".");
+
+    } catch (error) {
+        resultBox.className = "upgrade-result failed";
+        resultBox.textContent = "Upgrade test error: " + error.message;
+        showToast(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Test Upgrade → " + version;
+    }
+}
+
+
+function renderUpgradeHistory() {
+    const container = $("upgradeHistory");
+    if (!container) return;
+
+    clearElement(container);
+
+    if (!upgradeHistory.length) {
+        container.textContent = "No upgrade tests have been run yet.";
+        return;
+    }
+
+    upgradeHistory.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "version-row";
+
+        const heading = document.createElement("strong");
+        heading.textContent = item.group + ":" + item.artifact;
+
+        const status = document.createElement("span");
+        status.className =
+            "status " + (item.status === "PASSED" ? "green" : "red");
+        status.textContent = item.status;
+
+        const details = document.createElement("div");
+        details.className = "version-meta";
+        details.textContent =
+            item.original + " → " + item.version;
+
+        const message = document.createElement("p");
+        message.textContent = item.message;
+
+        card.append(heading, status, details, message);
+        container.appendChild(card);
+    });
+}
+
+
+// LIVE JVM INTEGRATION
+
+let selectedJVM = null;
+let latestJVMInspection = null;
+
+function jvmProperty(properties, key) {
+    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const match = properties.match(new RegExp("^" + escaped + "\\s*=(.*)$", "m"));
+    return match ? match[1].trim() : null;
+}
+
+function jvmSet(id, value) {
+    const element = $(id);
+    if (element) element.textContent =
+        value === undefined || value === null || value === "" ? "—" : String(value);
+}
+
+async function loadJVMProcesses() {
+    const select = $("jvmProcessSelect");
+    if (!select) return;
+
+    select.innerHTML = '<option value="">Discovering Java processes...</option>';
+    jvmSet("jvmProcessMessage", "Searching for running Java processes...");
+
+    try {
+        const response = await fetch("/api/jvm/processes");
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.detail || "Could not discover processes.");
+
+        const processes = Array.isArray(data.processes) ? data.processes : [];
+        select.replaceChildren();
+
+        if (!processes.length) {
+            select.innerHTML = '<option value="">No Java processes found</option>';
+            jvmSet("jvmProcessMessage", "Start a Java application and refresh the process list.");
+            return;
+        }
+
+        processes.forEach(process => {
+            const option = document.createElement("option");
+            option.value = process.pid;
+            option.textContent =
+                "PID " + process.pid + " · " +
+                (process.name || "Java") + " · " +
+                (process.command || "").slice(0, 100);
+            select.appendChild(option);
+        });
+
+        if (selectedJVM && processes.some(p => String(p.pid) === String(selectedJVM))) {
+            select.value = String(selectedJVM);
+        }
+
+        jvmSet("jvmProcessMessage", processes.length + " Java process(es) discovered.");
+        jvmSet("jvmCount", processes.length + " processes");
+
+    } catch (error) {
+        select.innerHTML = '<option value="">Process discovery failed</option>';
+        jvmSet("jvmProcessMessage", error.message);
+    }
+}
+
+async function connectJVM() {
+    const pid = $("jvmProcessSelect")?.value;
+    if (!pid) {
+        showToast("Select a Java process first.");
+        return;
+    }
+
+    const button = $("jvmConnectButton");
+    button.disabled = true;
+    button.textContent = "Connecting...";
+
+    try {
+        const response = await fetch("/api/jvm/inspect/" + encodeURIComponent(pid));
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+            throw new Error(data.detail || data.error || "JVM connection failed.");
+        }
+
+        selectedJVM = pid;
+        latestJVMInspection = data;
+
+        const diagnostics = data.diagnostics || {};
+        const command = diagnostics.command_line || "";
+        const properties = diagnostics.system_properties || "";
+        const classpathMatch = command.match(
+            /java_class_path \(initial\):\s*([\s\S]*?)(?:\nLauncher Type:|$)/
+        );
+        const classpath = classpathMatch ? classpathMatch[1].trim() : "";
+        const entries = classpath ? classpath.split(":") : [];
+
+        jvmSet("jvmPid", data.pid || pid);
+        jvmSet("jvmJavaVersion",
+            jvmProperty(properties, "java.version") || "Connected");
+        jvmSet("jvmClasspathCount", entries.length);
+        jvmSet("jvmWorkingDirectory",
+            jvmProperty(properties, "user.dir") || "Unavailable");
+        jvmSet("jvmCommandLine", command || "Unavailable");
+        jvmSet("jvmClasspathDetails", entries.join("\n") || "Unavailable");
+        jvmSet("jvmClassloaderDetails", diagnostics.classloaders || "Unavailable");
+        jvmSet("jvmFlagsDetails", diagnostics.flags || "Unavailable");
+        jvmSet("jvmSystemProperties", properties || "Unavailable");
+
+        jvmSet("jvmConnectionStatus", "Connected · PID " + pid);
+        $("jvmConnectionStatus").className = "status green";
+        $("jvmScanButton").disabled = false;
+
+        showToast("Connected to JVM process " + pid + ".");
+    } catch (error) {
+        jvmSet("jvmConnectionStatus", "Connection failed");
+        $("jvmConnectionStatus").className = "status red";
+        showToast(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Connect";
+    }
+}
+
+async function scanJVMDependencies() {
+    if (!selectedJVM) return;
+
+    const button = $("jvmScanButton");
+    button.disabled = true;
+    button.textContent = "Scanning...";
+
+    jvmSet("jvmScanMessage", "Scanning runtime JAR files...");
+
+    try {
+        const response = await fetch(
+            "/api/jvm/dependencies/" + encodeURIComponent(selectedJVM)
+        );
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.detail || "Dependency scan failed.");
+
+        const errors = data.scan_errors || [];
+        const duplicates = data.duplicate_classes || [];
+        const missing = data.missing_entries || [];
+
+        jvmSet("jvmJarCount", data.jar_count);
+        jvmSet("jvmDuplicateCount", data.duplicate_class_count);
+        jvmSet("jvmClasspathCount", data.classpath_entries);
+        jvmSet("jvmScannedCount",
+            data.scanned_jar_count + " / " + data.jar_count);
+        jvmSet("jvmScanErrorCount", errors.length);
+        jvmSet("jvmInventoryCount", data.scanned_jar_count + " JARs scanned");
+
+        const jarTable = $("jvmJarTable");
+        jarTable.replaceChildren();
+
+        (data.jars || []).forEach(jar => {
+            const row = document.createElement("tr");
+            [
+                jar.name,
+                jar.class_count,
+                jar.status,
+                jar.path
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "—";
+                row.appendChild(cell);
+            });
+            jarTable.appendChild(row);
+        });
+
+        if (!(data.jars || []).length) {
+            jarTable.innerHTML =
+                '<tr><td colspan="4" class="empty-state">No JAR files found.</td></tr>';
+        }
+
+        const duplicateContainer = $("jvmDuplicateResults");
+        duplicateContainer.replaceChildren();
+
+        const duplicateHeading = document.createElement("h3");
+        duplicateHeading.textContent = "Duplicate Class Findings";
+        duplicateContainer.appendChild(duplicateHeading);
+
+        if (!duplicates.length) {
+            const empty = document.createElement("div");
+            empty.className = "status green";
+            empty.textContent = "No duplicate classes detected in scanned JARs.";
+            duplicateContainer.appendChild(empty);
+        } else {
+            const table = document.createElement("table");
+            table.innerHTML =
+                "<thead><tr><th>Class</th><th>JAR Files</th><th>Count</th></tr></thead>";
+            const body = document.createElement("tbody");
+
+            duplicates.forEach(item => {
+                const row = document.createElement("tr");
+                [item.class, (item.jars || []).join(", "), item.count].forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "";
+                    row.appendChild(cell);
+                });
+                body.appendChild(row);
+            });
+
+            table.appendChild(body);
+            duplicateContainer.appendChild(table);
+        }
+
+        const directories = $("jvmDirectories");
+        directories.replaceChildren();
+        (data.directories || []).forEach(directory => {
+            const line = document.createElement("div");
+            line.textContent = directory;
+            directories.appendChild(line);
+        });
+        if (!(data.directories || []).length) {
+            directories.textContent = "No classpath directories found.";
+        }
+
+        const limitationList = $("jvmLimitations");
+        limitationList.replaceChildren();
+        (data.limitations || []).forEach(limitation => {
+            const item = document.createElement("li");
+            item.textContent = limitation;
+            limitationList.appendChild(item);
+        });
+
+        let message = "Scan completed. " + data.scanned_jar_count +
+            " of " + data.jar_count + " JARs scanned.";
+
+        if (duplicates.length) message += " Duplicate classes require review.";
+        if (errors.length) message += " Some JARs could not be scanned.";
+        if (missing.length) message += " Missing classpath entries were found.";
+
+        jvmSet("jvmScanMessage", message);
+        showToast("Runtime dependency scan completed.");
+
+    } catch (error) {
+        jvmSet("jvmScanMessage", "Scan failed: " + error.message);
+        showToast(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Scan Dependencies";
+    }
+}
+
+
+checkHealth();
+</script>
+
+</body>
+</html>

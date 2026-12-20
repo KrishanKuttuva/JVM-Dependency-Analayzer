@@ -1,0 +1,8 @@
+python-sat
+z3-solver
+networkx
+fastapi
+uvicorn
+requests
+psutil
+pytest
