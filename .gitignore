@@ -17,3 +17,19 @@ reports/*
 !reports/.gitkeep
 *.backup
 *.bak
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Generated reports
+reports/
+
+# Maven build output
+target/
+
+# Local backups
+*.backup.*

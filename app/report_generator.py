@@ -12,7 +12,7 @@ class ReportGenerator:
 
         report = {
             "generated_at": datetime.now().isoformat(),
-            "analyzer": "JVM Dependency Analyzer",
+            "analyzer": "NeuroWeave",
             "results": results
         }
 
@@ -27,7 +27,7 @@ class ReportGenerator:
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         content = [
-            "# JVM Dependency Analyzer Report",
+            "# NeuroWeave Report",
             "",
             f"Generated: {datetime.now().isoformat()}",
             "",

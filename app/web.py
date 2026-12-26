@@ -17,7 +17,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DASHBOARD = Path(__file__).parent / "static" / "index.html"
 
 app = FastAPI(
-    title="JVM Dependency Analyzer",
+    title="NeuroWeave",
     description="Dependency intelligence and JVM diagnostics",
     version="1.1.0"
 )

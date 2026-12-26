@@ -107,7 +107,7 @@ def run_solver_demo():
 
 def main():
     cli = argparse.ArgumentParser(
-        description="JVM Dependency Analyzer"
+        description="NeuroWeave"
     )
 
     cli.add_argument(
